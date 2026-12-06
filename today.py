@@ -104,20 +104,9 @@ def stats():
             break
         cursor = u["repositories"]["pageInfo"]["endCursor"]
 
-    # commits: contributionsCollection covers at most one year per query
-    commits = 0
-    start = dt.datetime.fromisoformat(u["createdAt"].replace("Z", "+00:00"))
-    now = dt.datetime.now(dt.timezone.utc)
-    cq = """query($login: String!, $from: DateTime!, $to: DateTime!) { user(login: $login) {
-      contributionsCollection(from: $from, to: $to) { totalCommitContributions restrictedContributionsCount } } }"""
-    while start < now:
-        end = min(start + dt.timedelta(days=365), now)
-        c = graphql(cq, login=USER, **{"from": start.isoformat(), "to": end.isoformat()})["user"]["contributionsCollection"]
-        commits += c["totalCommitContributions"]
-        start = end
-
-    # lines of code: your additions and deletions in each repository you own
-    add = rm = 0
+    # commits and lines of code: your commits, additions and deletions in each repository you own (default branch).
+    # (contributionsCollection is not used: through a token it leaves out most commits in private repositories.)
+    commits = add = rm = 0
     for r in repos:
         try:
             contributors = api(f"https://api.github.com/repos/{r['nameWithOwner']}/stats/contributors") or []
@@ -125,6 +114,7 @@ def stats():
             continue
         for c in contributors if isinstance(contributors, list) else []:
             if (c.get("author") or {}).get("login", "").lower() == USER.lower():
+                commits += c.get("total", 0)
                 add += sum(w["a"] for w in c["weeks"])
                 rm += sum(w["d"] for w in c["weeks"])
 
