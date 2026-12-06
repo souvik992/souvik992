@@ -22,7 +22,7 @@ jobs:
       - name: Build the SVG cards
         env:
           # ACCESS_TOKEN: a token that can read your private repos, so the stats count them (totals only).
-          # Without it, the stats count public repositories only.
+          # Without it, the stats count public repositories only (Commits and Lines of Code show n/a).
           GH_TOKEN: ${{ secrets.ACCESS_TOKEN }}
         run: python today.py
       - name: Commit if changed
