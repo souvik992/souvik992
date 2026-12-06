@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["today.py", "ascii.txt"]
+    paths: ["today.py", "ascii.txt", ".github/workflows/build.yml"]
 
 permissions:
   contents: write
