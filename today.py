@@ -169,7 +169,7 @@ def info_lines(s):
         elif kind == "blank":
             out.append([("text", ". ")])
         elif kind == "kv":
-            out.append(kv(item[1], item[2].format(uptime=uptime(CAREER_START, dt.date.today())), WIDTH))
+            out.append(kv(item[1], item[2].format(uptime=uptime(CAREER_START, dt.datetime.now(dt.timezone(dt.timedelta(hours=5, minutes=30))).date())), WIDTH))
         elif kind == "stats1":
             left = kv("Repos", f"{n(s['repos'])} {{Contributed: {n(s['contributed'])}}}", 36)
             out.append(left + [("text", " | ")] + kv("Stars", n(s["stars"]), WIDTH - 39)[1:])
